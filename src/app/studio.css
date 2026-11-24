@@ -1,4 +1,16 @@
 @import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* ==========================================================================
+   NITISH CALLIGRAPHR HANDWRITING FONT
+   ========================================================================== */
+@font-face {
+  font-family: "NitishHand";
+  src: url("/fonts/Myfont-nitish-Regular.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 @font-face { font-family: "Mdnichrometest"; src: url(/fonts/MDNichromeTest-Regular.otf) format("opentype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Mdnichrometest"; src: url(/fonts/MDNichromeTest-Bold.otf) format("opentype"); font-weight: 700; font-display: swap; }
@@ -12,9 +24,10 @@
   --orange: #0d0d0d;
   --black: #0d0d0d;
   --peach: #ffea00;
-  --f-display: "Mdnichrometest Dark", "Mdnichrometest", "Hanken Grotesk Variable", sans-serif;
-  --f-flare: "Mdnichrometest", "Hanken Grotesk Variable", sans-serif;
-  --f-body: "Neuemontreal", "Neue Montreal", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --f-display: "NitishHand", "Mdnichrometest Dark", "Mdnichrometest", "Hanken Grotesk Variable", sans-serif;
+  --f-flare: "NitishHand", "Mdnichrometest", "Hanken Grotesk Variable", sans-serif;
+  --f-body: "NitishHand", "Neuemontreal", "Neue Montreal", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono Variable", monospace, ui-monospace;
   --pad: clamp(16px, 2.2vw, 36px);
   --section: clamp(72px, 9vw, 140px);
   --r-m: 24px;
@@ -1902,3 +1915,19 @@ body {
     outline-offset: 3px !important;
   }
 }
+
+/* ==========================================================================
+   SMART CODE & TERMINAL FALLBACK
+   Terminal HUD prompts, code blocks, and technical data retain crisp monospace
+   ========================================================================== */
+.hero-terminal-deck,
+.hero-terminal-deck *,
+.term-line,
+.mono,
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--f-mono) !important;
+}
+
