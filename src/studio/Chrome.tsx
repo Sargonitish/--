@@ -34,8 +34,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
     const hard = window.setTimeout(() => { played = true; fontsReady = true; finish(); }, isMobile ? 2500 : 5000);
 
     Promise.all([
-      document.fonts.load('700 100px "Mdnichrometest"'),
-      document.fonts.load('800 100px "Mdnichrometest Dark"'),
+      document.fonts.load('400 100px "NitishHand"'),
     ]).catch(() => undefined).then(() => { fontsReady = true; check(); });
 
     const tl = gsap.timeline({ delay: isMobile ? 0.05 : 0.15, onComplete: () => { played = true; check(); } });
