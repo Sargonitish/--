@@ -46,7 +46,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
       document.fonts.load('400 100px "NitishHand"'),
     ]).catch(() => undefined).then(() => { fontsReady = true; check(); });
 
-    const revealTimer = window.setTimeout(() => { played = true; check(); }, 1150);
+    const revealTimer = window.setTimeout(() => { played = true; check(); }, 1500);
 
     return () => {
       window.clearTimeout(hard);

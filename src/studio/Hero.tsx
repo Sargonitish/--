@@ -114,8 +114,8 @@ export default function Hero({ ready }: { ready: boolean }) {
 
   return (
     <section className="hero" id="top" ref={root}>
-      {/* 3D WebGL Canvas Layer */}
-      <NeoScene3D />
+      {/* 3D WebGL Canvas Layer (deferred until loader hands over so loading animation stays 60fps) */}
+      {ready && <NeoScene3D />}
 
       <div className="hero-loops" aria-hidden>
         <Loop className="loop l" />
