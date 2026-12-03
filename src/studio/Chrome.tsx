@@ -16,33 +16,43 @@ export function Loader({ onDone }: { onDone: () => void }) {
     const hide = () => { root.style.display = "none"; };
     if (reducedMotion()) { hide(); onDone(); return; }
 
-    // the wordmark pops in, rests for a beat (and waits for the fonts), then the screen lifts away
+    // Pure CSS reveals "NITISH S" letter-by-letter immediately; wait until reveal, font, and background page load finish
     const isMobile = window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
     let played = false;
     let fontsReady = false;
+    let pageReady = document.readyState === "complete";
     let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
       window.clearTimeout(hard);
+      window.clearTimeout(revealTimer);
+      window.removeEventListener("load", onLoad);
+      gsap.set(".ld-ch", { animation: "none", opacity: 1 });
       gsap.timeline({ onComplete: hide })
         .to(".ld-ch", { yPercent: -110, opacity: 0, duration: isMobile ? 0.35 : 0.55, ease: "power4.in", stagger: 0.02 })
         .to(root, { yPercent: -112, duration: isMobile ? 0.6 : 1, ease: "expo.inOut" }, "-=0.15")
         .call(onDone, undefined, isMobile ? "-=0.4" : "-=0.75");
     };
-    const check = () => { if (played && fontsReady) finish(); };
-    const hard = window.setTimeout(() => { played = true; fontsReady = true; finish(); }, isMobile ? 2500 : 5000);
+    const check = () => { if (played && fontsReady && pageReady) finish(); };
+    const onLoad = () => { pageReady = true; check(); };
+    if (!pageReady) window.addEventListener("load", onLoad, { once: true });
+
+    const hard = window.setTimeout(() => {
+      played = true; fontsReady = true; pageReady = true; finish();
+    }, isMobile ? 6000 : 7000);
 
     Promise.all([
       document.fonts.load('400 100px "NitishHand"'),
     ]).catch(() => undefined).then(() => { fontsReady = true; check(); });
 
-    const tl = gsap.timeline({ delay: isMobile ? 0.05 : 0.15, onComplete: () => { played = true; check(); } });
-    tl.fromTo(".ld-ch", { yPercent: 115, opacity: 0, rotate: () => gsap.utils.random(-12, 12) },
-      { yPercent: 0, opacity: 1, rotate: 0, duration: isMobile ? 0.45 : 0.8, stagger: isMobile ? 0.03 : 0.055, ease: "back.out(1.8)" })
-      .to({}, { duration: isMobile ? 0.2 : 0.55 });
+    const revealTimer = window.setTimeout(() => { played = true; check(); }, 1150);
 
-    return () => { window.clearTimeout(hard); tl.kill(); };
+    return () => {
+      window.clearTimeout(hard);
+      window.clearTimeout(revealTimer);
+      window.removeEventListener("load", onLoad);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
