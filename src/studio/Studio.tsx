@@ -11,6 +11,8 @@ import { About, Faq, Footer, Process, Ribbon, Services, Skills, Story } from "./
 const Contact = dynamic(() => import("./Contact"), { ssr: false });
 const Chat = dynamic(() => import("./Chat"), { ssr: false });
 const EasterEgg = dynamic(() => import("./EasterEgg"), { ssr: false });
+const ParticleCloak = dynamic(() => import("./ParticleCloak"), { ssr: false });
+const GlobalParticleGrid = dynamic(() => import("./GlobalParticleGrid"), { ssr: false });
 
 export default function Studio() {
   const [ready, setReady] = useState(false);
@@ -87,6 +89,7 @@ export default function Studio() {
       <Contact />
       <Chat />
       <EasterEgg />
+      {ready && <GlobalParticleGrid />}
       <main>
         <Hero ready={ready} />
         <Ribbon />
@@ -96,6 +99,7 @@ export default function Studio() {
         <Story />
         <Skills />
         <Faq />
+        <ParticleCloak />
       </main>
       <Footer />
     </>
