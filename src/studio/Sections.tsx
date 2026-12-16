@@ -921,7 +921,6 @@ export function Footer() {
           <h2 className="ft-title">That’s enough scrolling. Let’s build something.</h2>
           <div className="ft-btns">
             <a className="ft-call" href={`mailto:${me.email}`} data-contact data-cursor="TALK">Get in touch<ArrowUpRight size={18} strokeWidth={2.4} /></a>
-            <a className="ft-ghost" href={`tel:${me.phone}`} data-cursor="CALL">Call {me.phone}</a>
           </div>
         </div>
         <nav className="ft-col" aria-label="Footer">
@@ -950,7 +949,7 @@ export function Footer() {
           <span className="dot" /> VISITOR #12,421 // SYSTEM ALL OK
         </div>
       </div>
-      <p className="ft-copy">© {new Date().getFullYear()} {me.name} • Tagore Engineering College</p>
+      <p className="ft-copy">© {new Date().getFullYear()} {me.name}</p>
       <div className="ft-word" aria-hidden>NITISH</div>
     </footer>
   );

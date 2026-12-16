@@ -115,7 +115,6 @@ const jsonLd = {
         url: SITE,
         image: `${SITE}/media/nitish-photo.jpg`,
         email: "mailto:nitiships14@gmail.com",
-        telephone: "+91-6369393673",
         jobTitle: "Engineering Student & Web Developer",
         description: DESC,
         address: {

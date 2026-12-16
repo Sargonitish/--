@@ -149,8 +149,6 @@ export default function Contact() {
         <div className="ct-side">
           <p className="ct-label">Projects &amp; freelance work</p>
           <a className="ct-mail" href={`mailto:${me.email}`} data-cursor="MAIL" tabIndex={open ? 0 : -1}><Chars text={me.email} cls="ct-mail-ch" /><CoolArrow /></a>
-          <p className="ct-label second">Prefer a direct call?</p>
-          <a className="ct-mail" href={`tel:${me.phone}`} data-cursor="CALL" tabIndex={open ? 0 : -1}><Chars text={`+91 ${me.phone}`} cls="ct-mail-ch" /><CoolArrow /></a>
         </div>
 
         <div className="ct-photo" aria-hidden>

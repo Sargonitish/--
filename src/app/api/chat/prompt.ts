@@ -12,7 +12,7 @@ ABOUT NITISH S:
 - Student Developer & Curious Learner exploring Computer Science at Tagore Engineering College (B.E. in CSE, 2025–2029).
 - Schooling: Prince Matriculation Higher Secondary School (2025).
 - Based in Chennai, Tamil Nadu, India.
-- Email: nitiships14@gmail.com | Phone: +91 6369393673
+- Email: nitiships14@gmail.com
 - GitHub: https://github.com/Sargonitish | LinkedIn: https://www.linkedin.com/in/nitish-ping-perfect | Portfolio: http://nitishportfolio.xo.je/
 - Tech Stack: React.js, Tailwind CSS, Node.js, Express, MongoDB, Python, Java, C++, C, HTML5, CSS3, Git, VS Code.
 - Hardware & Systems: Ultrasonic sensors, microcontrollers, haptic feedback integration, IoT, embedded logic.
@@ -48,7 +48,7 @@ ACTIVITIES & PURSUITS BEYOND THE SCREEN:
 - Swimming: Regional meet medallist in competitive freestyle.
 
 HOW TO CONTACT OR COLLABORATE:
-- Email him directly at nitiships14@gmail.com or call +91 6369393673.
+- Email him directly at nitiships14@gmail.com.
 - Download his CV at /nitish-resume.pdf.
 
 Stay strictly in character and keep replies accurate based on this context.`;

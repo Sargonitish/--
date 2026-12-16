@@ -8,7 +8,6 @@ export const me = {
   name: "Nitish S",
   handle: "sargonitish",
   email: "nitiships14@gmail.com",
-  phone: "6369393673",
   location: "Chennai, India",
   call: "mailto:nitiships14@gmail.com",
   resume: "/nitish-resume.pdf",
@@ -216,5 +215,5 @@ export const faq = [
   { q: "What is the Visual Assist Device?", a: "It is a wearable assistive hardware device that maps environments in real-time for visually impaired individuals using ultrasonic sensors and communicates obstacles through intuitive haptic vibration patterns." },
   { q: "What certifications have you earned?", a: "I have earned certifications from IIT Madras in Basics of Electronics and Embedded Systems (both 2026 and 2023), NPTEL Cloud Computing, Pearson MePro English, and completed internships at St. Joseph's in AI, IoT, and EV technology." },
   { q: "What hackathon achievements do you have?", a: "I won 2nd Prize in the AI for Quality Education Idea-thon at VIT Chennai Quality Week 2026, was a Finalist out of 50+ teams in the Global Tech Hackathon, and won Best Hardware Hack in Hardware Sprint." },
-  { q: "How can I contact or collaborate with you?", a: "You can email me at nitiships14@gmail.com, call me at +91 6369393673, or connect via LinkedIn and GitHub." },
+  { q: "How can I contact or collaborate with you?", a: "You can email me at nitiships14@gmail.com or connect via LinkedIn and GitHub." },
 ];
