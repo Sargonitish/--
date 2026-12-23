@@ -143,8 +143,8 @@ export default function Hero({ ready }: { ready: boolean }) {
             className="base"
             src="/me-cut.webp"
             alt="Nitish S - Full Standing Portrait"
-            width={809}
-            height={1100}
+            width={900}
+            height={837}
             fetchPriority="high"
           />
         </div>
