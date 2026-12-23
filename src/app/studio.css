@@ -228,7 +228,7 @@ main {
   height: min(68svh, 740px); display: flex; justify-content: center; align-items: flex-end;
   z-index: 3; margin-top: 1rem; pointer-events: none;
 }
-.portrait { position: relative; height: 100%; aspect-ratio: 900 / 837; will-change: transform; }
+.portrait { position: relative; height: 100%; aspect-ratio: 1418 / 1232; will-change: transform; }
 .portrait img {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: contain; object-position: bottom;
