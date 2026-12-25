@@ -5,17 +5,19 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { gsap, motion, reducedMotion, ScrollTrigger, SplitText, setupGsap } from "./motion";
 import { Arrow, Asterisk, FaqDoodle, Loop, Squiggle } from "./Doodles";
 import { icons, PenHead } from "./Icons";
+import { DEFAULT_SITE_CONTENT, type SiteContent } from "../lib/site-defaults";
 import {
-  certs, education, experience, faq, filters, me, process, projects, services, skills, stats,
+  certs as defaultCerts, education as defaultEducation, experience as defaultExperience,
+  faq as defaultFaq, filters, me as defaultMe, process as defaultProcess, projects,
+  services as defaultServices, skills as defaultSkills, stats as defaultStats,
   type Project,
 } from "./data";
 
 /* ---------- Curved ribbon (text rides an arc, speeds up with scroll) ---------- */
 
-const RIBBON_TEXT = "STUDENT DEVELOPER  •  REACT.JS  •  NODE.JS  •  PYTHON  •  AI & EDTECH  •  IOT & EMBEDDED  •  HACKATHONS  •  ";
 const ARC = "M-120 330Q720 -90 1560 330";
 
-export function Ribbon() {
+export function Ribbon({ text = DEFAULT_SITE_CONTENT.ribbonText }: { text?: string }) {
   const tp = useRef<SVGTextPathElement>(null);
 
   useEffect(() => {
@@ -26,9 +28,9 @@ export function Ribbon() {
     let on = false;
     let dead = false;
     const measure = () => {
-      el.textContent = RIBBON_TEXT;
+      el.textContent = text;
       unit = el.getComputedTextLength();
-      el.textContent = RIBBON_TEXT.repeat(Math.ceil(2600 / Math.max(unit, 1)) + 2);
+      el.textContent = text.repeat(Math.ceil(2600 / Math.max(unit, 1)) + 2);
     };
     const tick = (_t: number, dt: number) => {
       if (!unit) return;
@@ -43,7 +45,7 @@ export function Ribbon() {
       on = true;
     });
     return () => { dead = true; if (on) gsap.ticker.remove(tick); };
-  }, []);
+  }, [text]);
 
   return (
     <div className="ribbon" aria-hidden>
@@ -51,7 +53,7 @@ export function Ribbon() {
         <path d={ARC} id="ribbon-arc-bg" fill="none" stroke="#0d0d0d" strokeWidth="206" />
         <path d={ARC} id="ribbon-arc" fill="none" stroke="var(--neo-yellow, #ffea00)" strokeWidth="190" />
         <text className="ribbon-text" dy="30">
-          <textPath href="#ribbon-arc" ref={tp} startOffset="0">{RIBBON_TEXT}</textPath>
+          <textPath href="#ribbon-arc" ref={tp} startOffset="0">{text}</textPath>
         </text>
       </svg>
     </div>
@@ -64,12 +66,10 @@ export function Ribbon() {
 
 /* ---------- About: scroll-filled statement + stats ---------- */
 
-const STATEMENT =
-  "I’m an engineering student exploring artificial intelligence, software systems, and embedded technology. I build projects, compete in hackathons, and turn ideas into working code.";
-
-export function About() {
+export function About({ content = DEFAULT_SITE_CONTENT }: { content?: SiteContent }) {
+  const { about, stats, me } = content;
   const root = useRef<HTMLElement>(null);
-  const words = STATEMENT.split(" ");
+  const words = about.statement.split(" ");
 
   useEffect(() => {
     setupGsap();
@@ -116,16 +116,16 @@ export function About() {
   return (
     <section className="about" id="about" ref={root}>
       <div className="about-pin">
-      <p className="eyebrow">A BIT ABOUT ME</p>
+      <p className="eyebrow">{about.eyebrow}</p>
       <div className="about-wrap">
         <p className="statement">
           {words.map((word, i) => (
             <span key={i} className="st-w">{word}{" "}</span>
           ))}
         </p>
-        <span className="pill a1"><i className="dot" />Open for freelance</span>
-        <span className="pill a2">Problem Solver</span>
-        <span className="pill a3">Builds &amp; Ships</span>
+        <span className="pill a1"><i className="dot" />{about.pills[0]}</span>
+        <span className="pill a2">{about.pills[1]}</span>
+        <span className="pill a3">{about.pills[2]}</span>
         <div className="about-doodles" aria-hidden>
           <Squiggle className="dd s" />
           <Asterisk className="dd a" />
@@ -133,9 +133,7 @@ export function About() {
         </div>
       </div>
       </div>
-      <p className="about-sub">
-        Exploring core Computer Science concepts, scalable web systems, data structures, and hardware-software interaction at Tagore Engineering College, Chennai.
-      </p>
+      <p className="about-sub">{about.subtext}</p>
       <div className="stats">
         {stats.map((s) => (
           <div className="stat" key={s.label} data-value={s.value}>
@@ -161,8 +159,8 @@ export function About() {
 const PW = 1440;
 const SEG = 430;
 const TOP = 300;
-const WAY = services.map((_, i) => ({ x: i % 2 ? 470 : 960, y: TOP + i * SEG }));
-const PH = TOP + services.length * SEG;
+const WAY = defaultServices.map((_, i) => ({ x: i % 2 ? 470 : 960, y: TOP + i * SEG }));
+const PH = TOP + defaultServices.length * SEG;
 
 type V = { x: number; y: number };
 const bez = (p: V[], t: number): V => {
@@ -229,7 +227,7 @@ function buildPath() {
 
 const PATH_D = buildPath();
 
-export function Services() {
+export function Services({ items: services = defaultServices }: { items?: SiteContent["services"] }) {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -389,7 +387,7 @@ export function Services() {
       </div>
 
       <div className="svc-cta">
-        <a className="btn-o" href={me.call} data-contact data-cursor="TALK">Got a project? Let’s talk<ArrowUpRight size={18} strokeWidth={2.4} /></a>
+        <a className="btn-o" href={defaultMe.call} data-contact data-cursor="TALK">Got a project? Let’s talk<ArrowUpRight size={18} strokeWidth={2.4} /></a>
       </div>
     </section>
   );
@@ -547,7 +545,7 @@ export function Work() {
 
 /* ---------- Process ---------- */
 
-export function Process() {
+export function Process({ items: process = defaultProcess }: { items?: SiteContent["process"] }) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -589,11 +587,19 @@ export function Process() {
 
 /* ---------- Experience: tabs + hover-expand rows ---------- */
 
-export function Story() {
+export function Story({
+  experience = defaultExperience,
+  education = defaultEducation,
+  certs = defaultCerts,
+}: {
+  experience?: SiteContent["experience"];
+  education?: SiteContent["education"];
+  certs?: SiteContent["certs"];
+}) {
   const root = useRef<HTMLElement>(null);
   const [tab, setTab] = useState(0);
   const [open, setOpen] = useState<number | null>(0);
-  const group = experience[tab];
+  const group = experience[tab] || experience[0];
 
   useEffect(() => {
     setupGsap();
@@ -653,7 +659,7 @@ export function Story() {
           </div>
         ))}
       </div>
-      <CertStack />
+      <CertStack certs={certs} />
     </section>
   );
 }
@@ -667,7 +673,7 @@ const STACK_ROT = [-2, 4, -6, 7, -8];
 
 const STACK_TONE = ["tone-o", "tone-w", "tone-b", "tone-p", "tone-w", "tone-o"];
 
-function CertStack() {
+function CertStack({ certs = defaultCerts }: { certs?: SiteContent["certs"] }) {
   const root = useRef<HTMLDivElement>(null);
   const order = useRef(certs.map((_, i) => i));
   const busy = useRef(false);
@@ -774,7 +780,13 @@ const skillBars = [
   { label: "Cloud Computing & Git", percent: 75, color: "var(--neo-orange)" },
 ];
 
-export function Skills() {
+export function Skills({
+  items: skills = defaultSkills,
+  bars: skillBars = DEFAULT_SITE_CONTENT.skillBars,
+}: {
+  items?: SiteContent["skills"];
+  bars?: SiteContent["skillBars"];
+}) {
   const half = Math.ceil(skills.length / 2);
   const rows = [skills.slice(0, half), skills.slice(half)];
   const root = useRef<HTMLElement>(null);
@@ -844,7 +856,7 @@ export function Skills() {
 
 /* ---------- FAQ: chat bubbles ---------- */
 
-export function Faq() {
+export function Faq({ items: faq = defaultFaq }: { items?: SiteContent["faq"] }) {
   const [open, setOpen] = useState<number | null>(0);
   const root = useRef<HTMLElement>(null);
 
@@ -892,7 +904,8 @@ export function Faq() {
 
 /* ---------- Footer / contact ---------- */
 
-export function Footer() {
+export function Footer({ content = DEFAULT_SITE_CONTENT }: { content?: SiteContent }) {
+  const { me, footer } = content;
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -917,8 +930,8 @@ export function Footer() {
       </div>
       <div className="ft-grid">
         <div className="ft-main">
-          <p className="ft-eyebrow"><i className="dot" />Open for freelance &amp; opportunities</p>
-          <h2 className="ft-title">That’s enough scrolling. Let’s build something.</h2>
+          <p className="ft-eyebrow"><i className="dot" />{footer.eyebrow}</p>
+          <h2 className="ft-title">{footer.title}</h2>
           <div className="ft-btns">
             <a className="ft-call" href={`mailto:${me.email}`} data-contact data-cursor="TALK">Get in touch<ArrowUpRight size={18} strokeWidth={2.4} /></a>
           </div>
@@ -930,7 +943,7 @@ export function Footer() {
           <a href="#services">Services</a>
           <a href="#experience">Experience</a>
           <a href={me.resume} target="_blank" rel="noopener noreferrer">Resume</a>
-          <a href="http://nitishportfolio.xo.je/" target="_blank" rel="noopener noreferrer">Portfolio<ArrowUpRight size={14} strokeWidth={2.4} /></a>
+          <a href={footer.portfolioUrl} target="_blank" rel="noopener noreferrer">Portfolio<ArrowUpRight size={14} strokeWidth={2.4} /></a>
         </nav>
         <nav className="ft-col" aria-label="Social">
           <h4>Elsewhere</h4>
@@ -941,16 +954,16 @@ export function Footer() {
       </div>
       <div className="ft-meta">
         <div><h4>Email me</h4><a href={`mailto:${me.email}`}>{me.email}</a></div>
-        <div><h4>Handmade by one human.</h4><p>Hand-coded with modern tech.</p></div>
+        <div><h4>{footer.madeByHeading}</h4><p>{footer.madeBySub}</p></div>
         <div><h4>Based in</h4><p>{me.location}</p></div>
       </div>
       <div className="ft-v-badge-wrap">
         <div className="ft-v-badge">
-          <span className="dot" /> VISITOR #12,421 // SYSTEM ALL OK
+          <span className="dot" /> {footer.visitorBadge}
         </div>
       </div>
-      <p className="ft-copy">© {new Date().getFullYear()} {me.name}</p>
-      <div className="ft-word" aria-hidden>NITISH</div>
+      <p className="ft-copy">© {new Date().getFullYear()} {footer.copyright}</p>
+      <div className="ft-word" aria-hidden>{footer.bigWord}</div>
     </footer>
   );
 }

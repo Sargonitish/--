@@ -7,7 +7,9 @@ import { ArrowUpRight, Menu, X, FileText, Send, Sparkles } from "lucide-react";
 import { gsap, reducedMotion, setupGsap } from "./motion";
 import { me } from "./data";
 
-export function Loader({ onDone }: { onDone: () => void }) {
+import { DEFAULT_SITE_CONTENT, type SiteContent } from "../lib/site-defaults";
+
+export function Loader({ onDone, name = DEFAULT_SITE_CONTENT.me.name }: { onDone: () => void; name?: string }) {
   const el = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,12 +58,16 @@ export function Loader({ onDone }: { onDone: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const parts = name.trim().split(/\s+/);
+  const firstWord = parts[0] || "NITISH";
+  const restWord = parts.slice(1).join(" ") || "S";
+
   return (
-    <div className="loader" ref={el} aria-label="Nitish S">
+    <div className="loader" ref={el} aria-label={name}>
       <p className="ld-word" aria-hidden>
-        {Array.from("NITISH").map((c, i) => <span key={i} className="ld-ch">{c}</span>)}
+        {Array.from(firstWord.toUpperCase()).map((c, i) => <span key={i} className="ld-ch">{c}</span>)}
         <span className="ld-gap" />
-        {Array.from("S").map((c, i) => <span key={`v${i}`} className="ld-ch o">{c}</span>)}
+        {Array.from(restWord.toUpperCase()).map((c, i) => <span key={`v${i}`} className="ld-ch o">{c}</span>)}
       </p>
       <div className="loader-curve" />
     </div>
@@ -69,7 +75,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
 }
 
 /* EDIT HERE: NAVIGATION BAR & MOBILE MENU */
-export function Nav() {
+export function Nav({ me = DEFAULT_SITE_CONTENT.me }: { me?: SiteContent["me"] }) {
   const [time, setTime] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -112,7 +118,7 @@ export function Nav() {
         </nav>
 
         {/* Brand Logo Box */}
-        <a className="logo neo-logo-box" href="#top" aria-label="Nitish S, back to top">NITISH.S</a>
+        <a className="logo neo-logo-box" href="#top" aria-label={`${me.name}, back to top`}>{me.logoText}</a>
 
         {/* Desktop Right (hidden on mobile) */}
         <div className="nav-r desktop-nav">

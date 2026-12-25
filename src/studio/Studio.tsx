@@ -8,13 +8,15 @@ import { Cursor, Loader, Nav } from "./Chrome";
 import Hero from "./Hero";
 import { About, Faq, Footer, Process, Ribbon, Services, Skills, Story } from "./Sections";
 
+import { DEFAULT_SITE_CONTENT, type SiteContent } from "../lib/site-defaults";
+
 const Contact = dynamic(() => import("./Contact"), { ssr: false });
 const Chat = dynamic(() => import("./Chat"), { ssr: false });
 const EasterEgg = dynamic(() => import("./EasterEgg"), { ssr: false });
 const ParticleCloak = dynamic(() => import("./ParticleCloak"), { ssr: false });
 const GlobalParticleGrid = dynamic(() => import("./GlobalParticleGrid"), { ssr: false });
 
-export default function Studio() {
+export default function Studio({ content = DEFAULT_SITE_CONTENT }: { content?: SiteContent }) {
   const [ready, setReady] = useState(false);
   const lenis = useRef<Lenis | null>(null);
   const done = useCallback(() => { gsap.ticker.lagSmoothing(0); setReady(true); }, []);
@@ -83,25 +85,25 @@ export default function Studio() {
 
   return (
     <>
-      <Loader onDone={done} />
+      <Loader name={content.me.name} onDone={done} />
       <Cursor />
-      <Nav />
-      <Contact />
+      <Nav me={content.me} />
+      <Contact me={content.me} />
       <Chat />
       <EasterEgg />
       {ready && <GlobalParticleGrid />}
       <main>
-        <Hero ready={ready} />
-        <Ribbon />
-        <About />
-        <Services />
-        <Process />
-        <Story />
-        <Skills />
-        <Faq />
-        <ParticleCloak />
+        <Hero ready={ready} content={content} />
+        <Ribbon text={content.ribbonText} />
+        <About content={content} />
+        <Services items={content.services} />
+        <Process items={content.process} />
+        <Story experience={content.experience} education={content.education} certs={content.certs} />
+        <Skills items={content.skills} bars={content.skillBars} />
+        <Faq items={content.faq} />
+        <ParticleCloak title={content.cloak.title} caption={content.cloak.caption} />
       </main>
-      <Footer />
+      <Footer content={content} />
     </>
   );
 }

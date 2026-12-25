@@ -16,9 +16,12 @@ import { ArrowDown, Download, Mail, ArrowUpRight, Sparkles, Terminal as Terminal
 import { gsap, ScrollTrigger, SplitText, reducedMotion, setupGsap } from "./motion";
 import { Asterisk, Loop } from "./Doodles";
 
+import { DEFAULT_SITE_CONTENT, type SiteContent } from "../lib/site-defaults";
+
 const NeoScene3D = dynamic(() => import("./NeoScene3D"), { ssr: false });
 
-export default function Hero({ ready }: { ready: boolean }) {
+export default function Hero({ ready, content = DEFAULT_SITE_CONTENT }: { ready: boolean; content?: SiteContent }) {
+  const { hero, me } = content;
   const root = useRef<HTMLElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
 
@@ -125,30 +128,30 @@ export default function Hero({ ready }: { ready: boolean }) {
       {/* EDIT HERE: Hero Headline & Floating Tag Badges */}
       <div className="hero-head">
         <h1 className="hero-title">
-          <span className="ln">STUDENT DEVELOPER</span>
-          <span className="ln">CURIOUS LEARNER</span>
+          <span className="ln">{hero.headlineLine1}</span>
+          <span className="ln">{hero.headlineLine2}</span>
         </h1>
-        <span className="pill p1 neo-pill-yellow" data-depth="0.8">Tagore Engg College</span>
-        <span className="pill p2 neo-pill-green" data-depth="-0.6"><i className="dot" />Open for projects</span>
-        <span className="pill p3 neo-pill-cyan" data-depth="0.6">Chennai, India</span>
-        <span className="pill p4 neo-pill-pink" data-depth="-0.8">AI, Web &amp; Embedded</span>
+        <span className="pill p1 neo-pill-yellow" data-depth="0.8">{hero.pills[0]}</span>
+        <span className="pill p2 neo-pill-green" data-depth="-0.6"><i className="dot" />{hero.pills[1]}</span>
+        <span className="pill p3 neo-pill-cyan" data-depth="0.6">{hero.pills[2]}</span>
+        <span className="pill p4 neo-pill-pink" data-depth="-0.8">{hero.pills[3]}</span>
       </div>
 
       {/* 100% Unobstructed Full Standing Portrait Stage (Aspect ratio preserved, 0 CLS) */}
       <div className="hero-stage">
-        <div className="hero-card l neo-extruded" data-depth="-0.5"><b>CODE</b></div>
+        <div className="hero-card l neo-extruded" data-depth="-0.5"><b>{hero.cardLeft}</b></div>
         <div className="portrait">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="base"
-            src="/me-cut.webp"
-            alt="Nitish S - Full Standing Portrait"
+            src={me.portraitUrl}
+            alt={`${me.name} - Full Standing Portrait`}
             width={1418}
             height={1232}
             fetchPriority="high"
           />
         </div>
-        <div className="hero-card r neo-extruded" data-depth="-0.5"><b>BUILD</b></div>
+        <div className="hero-card r neo-extruded" data-depth="-0.5"><b>{hero.cardRight}</b></div>
       </div>
 
       {/* EDIT HERE: Dedicated Interactive Terminal HUD Deck */}
@@ -161,10 +164,10 @@ export default function Hero({ ready }: { ready: boolean }) {
               <span className="dot g" />
             </div>
             <span className="terminal-title">
-              <TerminalIcon size={14} /> nitish@dev-terminal:~ (bash)
+              <TerminalIcon size={14} /> {hero.terminalTitle}
             </span>
             <span className="terminal-badge">
-              <Sparkles size={12} /> B.E. CSE 2025-29
+              <Sparkles size={12} /> {hero.terminalBadge}
             </span>
           </div>
           <div className="terminal-body">
@@ -172,20 +175,20 @@ export default function Hero({ ready }: { ready: boolean }) {
               <span className="t-pink">&gt;</span> <span className="t-white">whoami</span>
             </div>
             <div className="t-row t-res">
-              <span className="t-cyan font-bold">Nitish S.</span> // Engineering Student Exploring Computer Science &amp; AI
+              <span className="t-cyan font-bold">{hero.terminalWhoamiName}</span> // {hero.terminalWhoamiRole}
             </div>
 
             <div className="t-row mt-2">
               <span className="t-pink">&gt;</span> <span className="t-white">current_focus</span>
             </div>
             <div className="t-row t-res">
-              <span className="t-yellow">AI-Driven Education (NeuroEdu)</span> • <span className="t-green">Wearable Assist Devices (IoT)</span> • <span className="t-cyan">Full-Stack Web</span>
+              <span className="t-yellow">{hero.terminalFocusItems[0]}</span> • <span className="t-green">{hero.terminalFocusItems[1]}</span> • <span className="t-cyan">{hero.terminalFocusItems[2]}</span>
             </div>
 
             {/* EDIT HERE: Quick Action CTA Buttons */}
             <div className="terminal-actions">
               <a
-                href="/nitish-resume.pdf"
+                href={me.resume}
                 download
                 className="neo-btn neo-btn-green"
                 aria-label="Download CV (PDF)"
@@ -193,7 +196,7 @@ export default function Hero({ ready }: { ready: boolean }) {
                 <Download size={14} /> DOWNLOAD CV
               </a>
               <a
-                href="mailto:nitiships14@gmail.com"
+                href={`mailto:${me.email}`}
                 data-contact
                 className="neo-btn neo-btn-yellow"
                 aria-label="Send Email"

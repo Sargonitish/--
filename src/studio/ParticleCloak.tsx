@@ -12,7 +12,13 @@ interface Particle {
   r: number;
 }
 
-export default function ParticleCloak() {
+export default function ParticleCloak({
+  title = "BUILT TO STAND OUT",
+  caption = "// hover to part the cloak — Nitish S • Chennai",
+}: {
+  title?: string;
+  caption?: string;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -221,10 +227,8 @@ export default function ParticleCloak() {
     <section className="cloak-section" aria-label="Interactive Particle Cloak">
       <div className="cloak-plate" ref={hostRef}>
         <div className="cloak-under">
-          <h2 className="cloak-title">BUILT TO STAND OUT</h2>
-          <p className="cloak-caption mono">
-            {"// hover to part the cloak — Nitish S • Chennai"}
-          </p>
+          <h2 className="cloak-title">{title}</h2>
+          <p className="cloak-caption mono">{caption}</p>
         </div>
         <canvas className="cloak-canvas" ref={canvasRef} aria-hidden="true" />
       </div>

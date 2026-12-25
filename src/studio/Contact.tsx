@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { CoolArrow, HandSign } from "./Doodles";
 import { gsap, reducedMotion, setupGsap } from "./motion";
-import { me } from "./data";
+import { DEFAULT_SITE_CONTENT, type SiteContent } from "../lib/site-defaults";
 
 const BRUSHES = [
   "M -140 110 C 300 -110 520 300 820 200 C 1120 100 1320 420 1580 310",
@@ -34,7 +34,7 @@ function Chars({ text, cls }: { text: string; cls: string }) {
   );
 }
 
-export default function Contact() {
+export default function Contact({ me = DEFAULT_SITE_CONTENT.me }: { me?: SiteContent["me"] }) {
   const root = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
   const [open, setOpen] = useState(false);
