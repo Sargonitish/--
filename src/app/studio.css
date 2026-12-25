@@ -2018,4 +2018,18 @@ samp {
   pointer-events: none;
 }
 
+/* ==========================================================================
+   SUPER ADMIN (/admin ONLY) - CLEAN NORMAL PRINT FONT
+   ========================================================================== */
+.admin-root,
+.admin-root * {
+  font-family: "Hanken Grotesk Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.admin-root code,
+.admin-root .admin-mono {
+  font-family: var(--f-mono) !important;
+}
+
+
 

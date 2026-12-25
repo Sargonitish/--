@@ -6,6 +6,7 @@ import {
   createSessionToken,
   isAdminAuthenticated,
   recordFailedAttempt,
+  verifyAdminCredentials,
   verifyTotp,
 } from "../../../../lib/totp";
 
@@ -15,17 +16,25 @@ function getClientIp(req: Request): string {
   return req.headers.get("x-real-ip") || "unknown";
 }
 
+function isAuthConfigured(): boolean {
+  return Boolean(
+    process.env.ADMIN_TOTP_SECRET &&
+      process.env.ADMIN_USERNAME &&
+      process.env.ADMIN_PASSWORD
+  );
+}
+
 export async function GET() {
-  const configured = Boolean(process.env.ADMIN_TOTP_SECRET);
+  const configured = isAuthConfigured();
   const authenticated = configured ? await isAdminAuthenticated() : false;
   return NextResponse.json({ configured, authenticated });
 }
 
 export async function POST(req: Request) {
   const secret = process.env.ADMIN_TOTP_SECRET;
-  if (!secret) {
+  if (!isAuthConfigured() || !secret) {
     return NextResponse.json(
-      { error: "ADMIN_TOTP_SECRET is not configured on this server." },
+      { error: "ADMIN_USERNAME, ADMIN_PASSWORD, and ADMIN_TOTP_SECRET must be configured on this server." },
       { status: 500 }
     );
   }
@@ -39,18 +48,24 @@ export async function POST(req: Request) {
     );
   }
 
-  let body: { code?: string } = {};
+  let body: { username?: string; password?: string; code?: string } = {};
   try {
-    body = (await req.json()) as { code?: string };
+    body = (await req.json()) as { username?: string; password?: string; code?: string };
   } catch {
     return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
   }
 
+  const username = typeof body.username === "string" ? body.username : "";
+  const password = typeof body.password === "string" ? body.password : "";
   const code = typeof body.code === "string" ? body.code : "";
-  if (!verifyTotp(code, secret, 1)) {
+
+  const credsValid = verifyAdminCredentials(username, password);
+  const totpValid = verifyTotp(code, secret, 1);
+
+  if (!credsValid || !totpValid) {
     recordFailedAttempt(ip);
     return NextResponse.json(
-      { error: "Invalid 6-digit Google Authenticator code." },
+      { error: "Invalid username, password, or 6-digit Google Authenticator code." },
       { status: 401 }
     );
   }

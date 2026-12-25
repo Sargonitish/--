@@ -5,6 +5,8 @@ import {
   ArrowLeft,
   Check,
   Download,
+  Eye,
+  EyeOff,
   KeyRound,
   LogOut,
   Plus,
@@ -53,7 +55,6 @@ const inputStyle: React.CSSProperties = {
   background: "#fffdf7",
   color: "#0d0d0d",
   fontSize: "14px",
-  fontFamily: "var(--f-mono, monospace)",
 };
 
 const labelStyle: React.CSSProperties = {
@@ -103,6 +104,9 @@ export default function AdminPanel() {
   const [checking, setChecking] = useState(true);
   const [configured, setConfigured] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState("");
   const [authError, setAuthError] = useState("");
   const [verifying, setVerifying] = useState(false);
@@ -146,14 +150,16 @@ export default function AdminPanel() {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ username, password, code }),
       });
       const data = (await res.json()) as { authenticated?: boolean; error?: string };
       if (!res.ok || !data.authenticated) {
-        setAuthError(data.error || "Invalid code");
+        setAuthError(data.error || "Invalid credentials or code");
         return;
       }
       setAuthenticated(true);
+      setUsername("");
+      setPassword("");
       setCode("");
       await loadContent();
     } catch {
@@ -210,15 +216,17 @@ export default function AdminPanel() {
 
   if (checking) {
     return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#f5f4ef" }}>
-        <p style={{ fontFamily: "var(--f-mono, monospace)", fontWeight: 700 }}>Checking Super Admin session...</p>
+      <div className="admin-root" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#f5f4ef" }}>
+        <p style={{ fontWeight: 700 }}>Checking Super Admin session...</p>
       </div>
     );
   }
 
   if (!authenticated) {
+    const canSubmit = username.trim().length > 0 && password.length > 0 && code.length === 6;
     return (
       <div
+        className="admin-root"
         style={{
           minHeight: "100vh",
           background: "#f5f4ef",
@@ -228,7 +236,7 @@ export default function AdminPanel() {
         }}
       >
         <div style={{ ...boxStyle, maxWidth: "440px", width: "100%", background: "#ffffff" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
             <span
               style={{
                 display: "inline-grid",
@@ -244,8 +252,8 @@ export default function AdminPanel() {
             </span>
             <div>
               <h1 style={{ fontSize: "22px", fontWeight: 900, lineHeight: 1.1 }}>SUPER ADMIN</h1>
-              <p style={{ fontSize: "12px", opacity: 0.75, fontFamily: "var(--f-mono, monospace)" }}>
-                Google Authenticator TOTP Required
+              <p style={{ fontSize: "12px", opacity: 0.75 }}>
+                Username, Password &amp; Google Authenticator TOTP
               </p>
             </div>
           </div>
@@ -258,18 +266,65 @@ export default function AdminPanel() {
                 border: "2.5px solid #0d0d0d",
                 borderRadius: "8px",
                 fontSize: "13px",
-                fontFamily: "var(--f-mono, monospace)",
                 lineHeight: 1.5,
               }}
             >
-              <strong>Setup Required:</strong> Run <code>node scripts/generate-totp-secret.mjs</code>, scan the key
-              into Google Authenticator, and set <code>ADMIN_TOTP_SECRET</code> and <code>ADMIN_SESSION_SECRET</code>{" "}
-              in <code>.env.local</code> (and Vercel Environment Variables).
+              <strong>Setup Required:</strong> Set <code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code>,{" "}
+              <code>ADMIN_TOTP_SECRET</code>, and <code>ADMIN_SESSION_SECRET</code> in <code>.env.local</code> (and
+              Vercel Environment Variables).
             </div>
           ) : (
             <form onSubmit={handleLogin}>
+              <div style={{ marginBottom: "12px" }}>
+                <label style={labelStyle} htmlFor="admin-username">
+                  Username
+                </label>
+                <input
+                  id="admin-username"
+                  type="text"
+                  autoComplete="username"
+                  placeholder="Enter admin username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  style={inputStyle}
+                />
+              </div>
+
+              <div style={{ marginBottom: "12px" }}>
+                <label style={labelStyle} htmlFor="admin-password">
+                  Password
+                </label>
+                <div style={{ position: "relative" }}>
+                  <input
+                    id="admin-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="Enter admin password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    style={{ ...inputStyle, paddingRight: "42px" }}
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((s) => !s)}
+                    style={{
+                      position: "absolute",
+                      right: "10px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      display: "grid",
+                      placeItems: "center",
+                      color: "#0d0d0d",
+                    }}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
               <label style={labelStyle} htmlFor="totp-input">
-                6-Digit Authenticator Code
+                6-Digit Google Authenticator Code
               </label>
               <input
                 id="totp-input"
@@ -282,8 +337,8 @@ export default function AdminPanel() {
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 style={{
                   ...inputStyle,
-                  fontSize: "28px",
-                  letterSpacing: "0.3em",
+                  fontSize: "26px",
+                  letterSpacing: "0.28em",
                   textAlign: "center",
                   fontWeight: 800,
                   marginBottom: "14px",
@@ -307,11 +362,11 @@ export default function AdminPanel() {
               )}
               <button
                 type="submit"
-                disabled={verifying || code.length !== 6}
+                disabled={verifying || !canSubmit}
                 style={{
                   width: "100%",
                   padding: "12px 16px",
-                  background: code.length === 6 ? "#00e676" : "#e5e5e5",
+                  background: canSubmit ? "#00e676" : "#e5e5e5",
                   color: "#0d0d0d",
                   border: "3px solid #0d0d0d",
                   boxShadow: "4px 4px 0px #0d0d0d",
@@ -323,7 +378,7 @@ export default function AdminPanel() {
                   justifyContent: "center",
                   alignItems: "center",
                   gap: "8px",
-                  cursor: code.length === 6 ? "pointer" : "not-allowed",
+                  cursor: canSubmit ? "pointer" : "not-allowed",
                 }}
               >
                 <KeyRound size={17} /> {verifying ? "VERIFYING..." : "UNLOCK SUPER ADMIN"}
@@ -337,14 +392,14 @@ export default function AdminPanel() {
 
   if (!content) {
     return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#f5f4ef" }}>
-        <p style={{ fontFamily: "var(--f-mono, monospace)", fontWeight: 700 }}>Loading website content...</p>
+      <div className="admin-root" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#f5f4ef" }}>
+        <p style={{ fontWeight: 700 }}>Loading website content...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f5f4ef", padding: "24px clamp(14px, 3vw, 40px) 80px" }}>
+    <div className="admin-root" style={{ minHeight: "100vh", background: "#f5f4ef", padding: "24px clamp(14px, 3vw, 40px) 80px" }}>
       <div style={{ maxWidth: "1180px", margin: "0 auto" }}>
         {/* Top Admin Bar */}
         <header

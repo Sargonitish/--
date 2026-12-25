@@ -83,6 +83,21 @@ export function verifyTotp(code: string, secretBase32: string, windowSteps = 1):
   return false;
 }
 
+function timingSafeTextEqual(a: string, b: string): boolean {
+  const ha = crypto.createHash("sha256").update(a, "utf8").digest();
+  const hb = crypto.createHash("sha256").update(b, "utf8").digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+export function verifyAdminCredentials(username: string, password: string): boolean {
+  const expectedUser = process.env.ADMIN_USERNAME || "";
+  const expectedPass = process.env.ADMIN_PASSWORD || "";
+  if (!expectedUser || !expectedPass) return false;
+  const uOk = timingSafeTextEqual(username.trim(), expectedUser.trim());
+  const pOk = timingSafeTextEqual(password, expectedPass);
+  return uOk && pOk;
+}
+
 function getSessionSecret(): string {
   const s = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_TOTP_SECRET;
   if (!s) {
