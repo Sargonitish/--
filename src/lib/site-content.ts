@@ -5,13 +5,20 @@ import { DEFAULT_SITE_CONTENT, type SiteContent } from "./site-defaults";
 const ROW_ID = "main";
 const LOCAL_FILE = path.join(process.cwd(), "data", "site-content.json");
 
-function getSupabaseConfig(): { url: string; key: string } | null {
+function getSupabaseConfig(): { url: string; readKey: string; writeKey: string | null } | null {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key =
+  const writeKey =
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.SUPABASE_SECRET_KEY ||
-    process.env.SUPABASE_ANON_KEY;
-  if (url && key) return { url: url.replace(/\/+$/, ""), key };
+    null;
+  const readKey =
+    writeKey ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    "";
+  if (url && readKey) return { url: url.replace(/\/+$/, ""), readKey, writeKey };
   return null;
 }
 
@@ -71,8 +78,8 @@ export async function getSiteContent(): Promise<{ content: SiteContent; storage:
     try {
       const res = await fetch(`${sb.url}/rest/v1/site_content?id=eq.${ROW_ID}&select=data`, {
         headers: {
-          apikey: sb.key,
-          Authorization: `Bearer ${sb.key}`,
+          apikey: sb.readKey,
+          Authorization: `Bearer ${sb.readKey}`,
         },
         cache: "no-store",
       });
@@ -101,11 +108,16 @@ export async function saveSiteContent(next: SiteContent): Promise<{ storage: "su
   const sb = getSupabaseConfig();
 
   if (sb) {
+    if (!sb.writeKey) {
+      throw new Error(
+        "Missing SUPABASE_SERVICE_ROLE_KEY (Secret key). The publishable key is read-only; add SUPABASE_SERVICE_ROLE_KEY in Vercel / .env.local."
+      );
+    }
     const res = await fetch(`${sb.url}/rest/v1/site_content?on_conflict=id`, {
       method: "POST",
       headers: {
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
+        apikey: sb.writeKey,
+        Authorization: `Bearer ${sb.writeKey}`,
         "Content-Type": "application/json",
         Prefer: "resolution=merge-duplicates,return=minimal",
       },
