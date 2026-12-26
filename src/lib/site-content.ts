@@ -2,13 +2,16 @@ import fs from "fs/promises";
 import path from "path";
 import { DEFAULT_SITE_CONTENT, type SiteContent } from "./site-defaults";
 
-const REDIS_KEY = "nitish_portfolio_site_content_v1";
+const ROW_ID = "main";
 const LOCAL_FILE = path.join(process.cwd(), "data", "site-content.json");
 
-function getRedisConfig(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  if (url && token) return { url: url.replace(/\/+$/, ""), token };
+function getSupabaseConfig(): { url: string; key: string } | null {
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_ANON_KEY;
+  if (url && key) return { url: url.replace(/\/+$/, ""), key };
   return null;
 }
 
@@ -62,23 +65,25 @@ export function mergeSiteContent(partial: Partial<SiteContent> | null | undefine
   };
 }
 
-export async function getSiteContent(): Promise<{ content: SiteContent; storage: "redis" | "file" | "default" }> {
-  const redis = getRedisConfig();
-  if (redis) {
+export async function getSiteContent(): Promise<{ content: SiteContent; storage: "supabase" | "file" | "default" }> {
+  const sb = getSupabaseConfig();
+  if (sb) {
     try {
-      const res = await fetch(`${redis.url}/get/${REDIS_KEY}`, {
-        headers: { Authorization: `Bearer ${redis.token}` },
+      const res = await fetch(`${sb.url}/rest/v1/site_content?id=eq.${ROW_ID}&select=data`, {
+        headers: {
+          apikey: sb.key,
+          Authorization: `Bearer ${sb.key}`,
+        },
         cache: "no-store",
       });
       if (res.ok) {
-        const json = (await res.json()) as { result?: string | null };
-        if (json.result) {
-          const parsed = JSON.parse(json.result) as Partial<SiteContent>;
-          return { content: mergeSiteContent(parsed), storage: "redis" };
+        const rows = (await res.json()) as { data?: Partial<SiteContent> }[];
+        if (Array.isArray(rows) && rows[0]?.data) {
+          return { content: mergeSiteContent(rows[0].data), storage: "supabase" };
         }
       }
     } catch (err) {
-      console.error("Upstash Redis read error:", err);
+      console.error("Supabase read error:", err);
     }
   }
 
@@ -91,35 +96,39 @@ export async function getSiteContent(): Promise<{ content: SiteContent; storage:
   }
 }
 
-export async function saveSiteContent(next: SiteContent): Promise<{ storage: "redis" | "file" }> {
+export async function saveSiteContent(next: SiteContent): Promise<{ storage: "supabase" | "file" }> {
   const merged = mergeSiteContent(next);
-  const serialized = JSON.stringify(merged, null, 2);
-  const redis = getRedisConfig();
+  const sb = getSupabaseConfig();
 
-  if (redis) {
-    const res = await fetch(`${redis.url}/set/${REDIS_KEY}`, {
+  if (sb) {
+    const res = await fetch(`${sb.url}/rest/v1/site_content?on_conflict=id`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${redis.token}`,
+        apikey: sb.key,
+        Authorization: `Bearer ${sb.key}`,
         "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
       },
-      body: JSON.stringify(serialized),
+      body: JSON.stringify({
+        id: ROW_ID,
+        data: merged,
+        updated_at: new Date().toISOString(),
+      }),
     });
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
-      throw new Error(`Upstash Redis save failed (${res.status}): ${errText}`);
+      throw new Error(`Supabase save failed (${res.status}): ${errText}`);
     }
-    // Also try keeping local JSON in sync during local dev
     try {
       await fs.mkdir(path.dirname(LOCAL_FILE), { recursive: true });
-      await fs.writeFile(LOCAL_FILE, serialized, "utf8");
+      await fs.writeFile(LOCAL_FILE, JSON.stringify(merged, null, 2), "utf8");
     } catch {
       // Expected on read-only Vercel filesystem
     }
-    return { storage: "redis" };
+    return { storage: "supabase" };
   }
 
   await fs.mkdir(path.dirname(LOCAL_FILE), { recursive: true });
-  await fs.writeFile(LOCAL_FILE, serialized, "utf8");
+  await fs.writeFile(LOCAL_FILE, JSON.stringify(merged, null, 2), "utf8");
   return { storage: "file" };
 }

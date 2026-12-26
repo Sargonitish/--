@@ -192,8 +192,8 @@ export default function AdminPanel() {
       }
       setStorage(data.storage || storage);
       setStatusMsg(
-        data.storage === "redis"
-          ? "Saved live to Upstash Redis! Refresh your site to see changes immediately."
+        data.storage === "supabase"
+          ? "Saved live to Supabase DB! Refresh your site to see changes immediately."
           : "Saved to local data/site-content.json!"
       );
     } catch {
@@ -419,7 +419,7 @@ export default function AdminPanel() {
               PORTFOLIO SUPER ADMIN
             </h1>
             <p style={{ fontSize: "12px", fontFamily: "var(--f-mono, monospace)", marginTop: "4px" }}>
-              Storage: <strong>{storage === "redis" ? "Upstash Redis (Live)" : "Local JSON File"}</strong>
+              Storage: <strong>{storage === "supabase" ? "Supabase DB (Live)" : "Local JSON File"}</strong>
             </p>
           </div>
 
