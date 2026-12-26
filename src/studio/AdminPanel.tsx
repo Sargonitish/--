@@ -25,7 +25,8 @@ type TabId =
   | "experience"
   | "certs"
   | "skills"
-  | "cloak";
+  | "cloak"
+  | "security";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "profile", label: "Profile & Links" },
@@ -37,6 +38,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "certs", label: "Certifications" },
   { id: "skills", label: "Skills & FAQ" },
   { id: "cloak", label: "Cloak & Footer" },
+  { id: "security", label: "Security (DB Login)" },
 ];
 
 const boxStyle: React.CSSProperties = {
@@ -116,6 +118,9 @@ export default function AdminPanel() {
   const [tab, setTab] = useState<TabId>("profile");
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
+  const [newAdminUser, setNewAdminUser] = useState("");
+  const [newAdminPass, setNewAdminPass] = useState("");
+  const [savingCreds, setSavingCreds] = useState(false);
 
   const loadContent = useCallback(async () => {
     const res = await fetch("/api/admin/content", { cache: "no-store" });
@@ -937,6 +942,71 @@ export default function AdminPanel() {
                 <Field label="Copyright Name" value={content.footer.copyright} onChange={(v) => setContent({ ...content, footer: { ...content.footer, copyright: v } })} />
                 <Field label="Oversized Footer Wordmark" value={content.footer.bigWord} onChange={(v) => setContent({ ...content, footer: { ...content.footer, bigWord: v } })} />
               </div>
+            </div>
+          )}
+
+          {tab === "security" && (
+            <div>
+              <h2 style={{ fontSize: "20px", fontWeight: 900, marginBottom: "8px" }}>
+                Admin Credentials (Hashed in Supabase DB)
+              </h2>
+              <p style={{ fontSize: "13px", opacity: 0.78, marginBottom: "16px" }}>
+                Passwords are salted &amp; hashed with <code>scrypt</code> before storing in{" "}
+                <code>public.admin_users</code>. Your 6-digit Google Authenticator TOTP code is still required to log in.
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "14px", maxWidth: "680px" }}>
+                <Field label="New Admin Username (min 3 chars)" value={newAdminUser} onChange={setNewAdminUser} />
+                <div style={{ marginBottom: "14px" }}>
+                  <label style={labelStyle}>New Admin Password (min 8 chars)</label>
+                  <input
+                    type="password"
+                    style={inputStyle}
+                    placeholder="Enter strong password"
+                    value={newAdminPass}
+                    onChange={(e) => setNewAdminPass(e.target.value)}
+                  />
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={savingCreds}
+                onClick={async () => {
+                  setSavingCreds(true);
+                  setStatusMsg("");
+                  try {
+                    const res = await fetch("/api/admin/credentials", {
+                      method: "PUT",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ username: newAdminUser, password: newAdminPass }),
+                    });
+                    const data = (await res.json()) as { success?: boolean; username?: string; error?: string };
+                    if (!res.ok || !data.success) {
+                      setStatusMsg(`Error: ${data.error || "Failed to update credentials"}`);
+                    } else {
+                      setStatusMsg(`Updated & hashed login credentials in Supabase DB for "${data.username}"!`);
+                      setNewAdminPass("");
+                    }
+                  } catch {
+                    setStatusMsg("Error: Network failure updating credentials.");
+                  } finally {
+                    setSavingCreds(false);
+                  }
+                }}
+                style={{
+                  padding: "10px 18px",
+                  background: "#00e676",
+                  border: "2.5px solid #0d0d0d",
+                  boxShadow: "3px 3px 0px #0d0d0d",
+                  borderRadius: "6px",
+                  fontWeight: 900,
+                  fontSize: "13px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                <ShieldCheck size={16} /> {savingCreds ? "HASHING & SAVING..." : "SAVE HASHED CREDENTIALS TO DB"}
+              </button>
             </div>
           )}
         </div>

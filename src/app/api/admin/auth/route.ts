@@ -6,9 +6,8 @@ import {
   createSessionToken,
   isAdminAuthenticated,
   recordFailedAttempt,
-  verifyAdminCredentials,
-  verifyTotp,
 } from "../../../../lib/totp";
+import { isDbOrEnvAuthConfigured, verifyAdminLogin } from "../../../../lib/admin-auth-db";
 
 function getClientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
@@ -16,25 +15,16 @@ function getClientIp(req: Request): string {
   return req.headers.get("x-real-ip") || "unknown";
 }
 
-function isAuthConfigured(): boolean {
-  return Boolean(
-    process.env.ADMIN_TOTP_SECRET &&
-      process.env.ADMIN_USERNAME &&
-      process.env.ADMIN_PASSWORD
-  );
-}
-
 export async function GET() {
-  const configured = isAuthConfigured();
+  const configured = await isDbOrEnvAuthConfigured();
   const authenticated = configured ? await isAdminAuthenticated() : false;
   return NextResponse.json({ configured, authenticated });
 }
 
 export async function POST(req: Request) {
-  const secret = process.env.ADMIN_TOTP_SECRET;
-  if (!isAuthConfigured() || !secret) {
+  if (!(await isDbOrEnvAuthConfigured())) {
     return NextResponse.json(
-      { error: "ADMIN_USERNAME, ADMIN_PASSWORD, and ADMIN_TOTP_SECRET must be configured on this server." },
+      { error: "Admin credentials and ADMIN_TOTP_SECRET are not configured yet." },
       { status: 500 }
     );
   }
@@ -59,10 +49,8 @@ export async function POST(req: Request) {
   const password = typeof body.password === "string" ? body.password : "";
   const code = typeof body.code === "string" ? body.code : "";
 
-  const credsValid = verifyAdminCredentials(username, password);
-  const totpValid = verifyTotp(code, secret, 1);
-
-  if (!credsValid || !totpValid) {
+  const ok = await verifyAdminLogin({ username, password, code });
+  if (!ok) {
     recordFailedAttempt(ip);
     return NextResponse.json(
       { error: "Invalid username, password, or 6-digit Google Authenticator code." },
